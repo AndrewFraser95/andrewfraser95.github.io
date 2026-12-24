@@ -47,6 +47,13 @@
   .tapzones { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 12px); display:flex; justify-content:space-between; padding:0 16px; }
   .tapzones button { font-size:15px; padding:10px 18px; min-width:110px; }
 
+  /* portrait viewport: turn the game screen so it stays landscape on the forehead */
+  #play.rot #word { font-size:min(13vh, 24vw); }
+  #play.rot #score { left:56px; }
+  #play.rot #clock { right:56px; }
+  #play.rot #hint { bottom:70px; }
+  #play.rot .tapzones { bottom:14px; padding:0 56px; }
+
   #end ul { list-style:none; margin:0; padding:0; width:100%; max-width:340px; text-align:left; }
   #end li { padding:8px 0; border-bottom:1px solid rgba(244,239,230,.12); display:flex; justify-content:space-between; gap:12px; }
   #end li.c span:last-child { color:#6fcf97; }
@@ -138,6 +145,43 @@ function nextWord() {
 
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
 
+// ---- time-up alarm ----
+let audio = null;
+function unlockAudio() {   // must run inside a tap, or iOS stays silent
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';   // ring even with the silent switch on
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const src = audio.createBufferSource(); src.buffer = audio.createBuffer(1, 1, 22050); src.connect(audio.destination); src.start();
+  } catch {}
+}
+function alarm() {
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 600]); } catch {}
+  if (!audio) return;
+  audio.resume();
+  for (let i = 0; i < 9; i++) {   // three bursts of three beeps
+    const at = audio.currentTime + i * 0.18 + Math.floor(i / 3) * 0.25;
+    const osc = audio.createOscillator(), vol = audio.createGain();
+    osc.type = 'square'; osc.frequency.value = 1046;
+    vol.gain.setValueAtTime(0.5, at); vol.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+    osc.connect(vol); vol.connect(audio.destination); osc.start(at); osc.stop(at + 0.15);
+  }
+}
+
+// ---- landscape lock ----
+// Web pages can't lock rotation on iPhone, so the game screen is turned with CSS whenever the viewport is portrait.
+let turn = 90;
+function layoutPlay() {
+  const el = $('play'), rot = el.classList.contains('active') && innerHeight > innerWidth;
+  el.classList.toggle('rot', rot);
+  el.style.width = rot ? innerHeight + 'px' : '';
+  el.style.height = rot ? innerWidth + 'px' : '';
+  el.style.left = rot ? (innerWidth - innerHeight) / 2 + 'px' : '';
+  el.style.top = rot ? (innerHeight - innerWidth) / 2 + 'px' : '';
+  el.style.transform = rot ? 'rotate(' + turn + 'deg)' : '';
+}
+addEventListener('resize', layoutPlay);
+
 // Screen-normal pointing up (+1) or down (-1), independent of how the phone is rotated.
 function upness(e) {
   const b = (e.beta || 0) * Math.PI / 180, g = (e.gamma || 0) * Math.PI / 180;
@@ -146,6 +190,10 @@ function upness(e) {
 function onOrient(e) {
   if (e.beta == null) return;
   gotEvent = true;
+  if (!playing) {
+    const upX = -Math.cos((e.beta || 0) * Math.PI / 180) * Math.sin((e.gamma || 0) * Math.PI / 180);
+    if (Math.abs(upX) > 0.5) { const t = upX > 0 ? 90 : -90; if (t !== turn) { turn = t; layoutPlay(); } }
+  }
   if (!playing || locked) return;
   const v = upness(e);
   if (Math.abs(v) < 0.3) { armed = true; return; }
@@ -160,13 +208,13 @@ function answer(correct) {
   log.push({ w: current, ok: correct });
   if (correct) score++;
   $('score').textContent = score;
-  $('play').className = 'screen active ' + (correct ? 'good' : 'skip');
+  $('play').classList.add(correct ? 'good' : 'skip');
   $('word').textContent = correct ? 'Correct' : 'Pass';
   $('word').style.fontWeight = '800';
   try { navigator.vibrate && navigator.vibrate(correct ? 80 : 30); } catch {}
   setTimeout(() => {
     if (!playing) return;
-    $('play').className = 'screen active';
+    $('play').classList.remove('good', 'skip');
     $('word').style.fontWeight = '';
     nextWord(); locked = false;
   }, 800);
@@ -174,6 +222,7 @@ function answer(correct) {
 
 async function start() {
   $('msg').textContent = '';
+  unlockAudio();
   if (!words().length) { $('msg').textContent = 'Add some words first.'; return; }
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -185,7 +234,7 @@ async function start() {
   try { navigator.wakeLock?.request('screen'); } catch {}
   queue = []; score = 0; log = []; locked = true; playing = false; armed = false; gotEvent = false;
   $('score').textContent = 0; $('clock').textContent = ''; $('bar').style.transition = 'none'; $('bar').style.width = '100%';
-  $('play').className = 'screen active'; show('play');
+  $('play').className = 'screen active'; show('play'); layoutPlay();
   $('hint').textContent = 'Put the phone on your forehead';
   $('tapzones').hidden = true;
   for (let c = 4; c > 0; c--) {
@@ -204,7 +253,7 @@ async function start() {
   requestAnimationFrame(() => { $('bar').style.transition = 'width ' + seconds + 's linear'; $('bar').style.width = '0%'; });
   timer = setInterval(() => {
     left--; $('clock').textContent = Math.max(left, 0);
-    if (left <= 0) finish();
+    if (left <= 0) { alarm(); finish(); }
   }, 1000);
 }
 
