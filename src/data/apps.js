@@ -61,7 +61,7 @@ export const APPS = [
     name: "Forehead",
     type: "web",
     description:
-      "Hold the phone to your forehead while everyone else acts out the word. Celebrities, animals or your own list. Tilt to score.",
+      "Hold the phone to your forehead while everyone else acts out the word. Celebrities, animals, countries, Christmas, adults only, or your own list. Tilt to score.",
     href: "/forehead/",
     cta: "Open",
   },
