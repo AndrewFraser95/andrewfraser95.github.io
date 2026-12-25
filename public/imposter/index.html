@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imposter">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0e0e">
+<title>Imposter</title>
+<link rel="stylesheet" href="/party/kit.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/party/kit.js"></script>
+<script>
+const WORDS = {Christmas: ["Santa Claus","Snowman","Christmas tree","Turkey","Stocking","Mistletoe","Christmas cracker","Reindeer","Mince pie","Advent calendar","Brussels sprouts","Sleigh","Tinsel","Carol singers","Nativity play","Wrapping paper","Christmas jumper","Panto"],
+  Food: ["Pizza","Sushi","Roast dinner","Ice cream","Curry","Pancakes","Fish and chips","Chocolate","Banana","Cheese","Spaghetti","Burger","Popcorn","Porridge","Trifle","Sausage roll","Avocado","Marmite"],
+  Animals: ["Elephant","Penguin","Giraffe","Shark","Kangaroo","Owl","Octopus","Sloth","Hedgehog","Camel","Flamingo","Crocodile","Bee","Dolphin","Squirrel","Cow","Frog","Peacock"],
+  Places: ["Beach","Airport","Library","Hospital","Cinema","Zoo","Supermarket","Church","School","Swimming pool","Pub","Museum","Campsite","Theme park","Gym","Castle","Farm","Ski resort"],
+  Jobs: ["Firefighter","Dentist","Pilot","Teacher","Chef","Astronaut","Plumber","Vet","Magician","Hairdresser","Farmer","Lifeguard","Judge","Postman","Photographer","Builder","Zookeeper","Referee"],
+  Things: ["Umbrella","Toothbrush","Remote control","Kettle","Bicycle","Candle","Mirror","Suitcase","Ladder","Scissors","Balloon","Alarm clock","Sunglasses","Hammer","Pillow","Keys","Camera","Teapot"]};
+const names = load('party-players', []);
+let cat = load('imposter-cat', 'Christmas'), count = 1, wins = {}, round, draws = {};
+const max = () => names.length >= 7 ? 2 : 1;
+
+function setup() {
+  count = Math.min(count, max());
+  view(`${HEAD}<h1>Imposter</h1>
+    <p class="sub">Everyone secretly sees the same word, except the imposter. Take turns giving a one-word clue, then vote on who is bluffing.</p>
+    ${playersHTML(names)}
+    <p class="label">Category</p>${options('cat', Object.keys(WORDS), cat)}
+    ${max() > 1 ? '<p class="label">Imposters</p>' + options('count', [1, 2], count) : ''}
+    <button class="big" id="go">Start</button><p class="sub small" id="msg"></p>${TIP}`, () => {
+    playersWire(names, setup);
+    on('[data-opt]', e => { if (e.dataset.opt === 'cat') keep('imposter-cat', cat = e.dataset.v); else count = +e.dataset.v; setup(); });
+    $('go').onclick = () => { if (names.length < 3) return void ($('msg').textContent = 'Add at least three players.'); deal(); };
+  });
+}
+
+function deal() {
+  draws[cat] = draws[cat] || deck(WORDS[cat]);
+  round = { word: draws[cat](), imposters: shuffle(names).slice(0, count), left: shuffle(names).slice(0, 1)[0] };
+  pass(0);
+}
+
+function pass(i) {
+  if (i >= names.length) return clues();
+  const n = names[i];
+  view(`<p class="label">Pass the phone to</p><h1>${esc(n)}</h1><p class="sub">Everyone else, look away.</p>
+    <button class="big" id="go">I'm ${esc(n)}. Show me</button>`, () => { $('go').onclick = () => secret(i); });
+}
+
+function secret(i) {
+  const bad = round.imposters.includes(names[i]);
+  view(`<p class="label">Category: ${cat}</p>
+    ${bad ? '<h1 style="color:var(--t0)">You are the imposter</h1><p class="sub">Listen to the clues and blend in.</p>'
+          : `<p class="sub">The secret word is</p><div class="card">${esc(round.word)}</div>`}
+    <button class="big" id="go">Hide and pass on</button>`, () => { $('go').onclick = () => pass(i + 1); });
+}
+
+function clues() {
+  view(`<p class="label">Category: ${cat}</p><h1>${esc(round.left)} starts</h1>
+    <p class="sub">Go round the room. Each person says one word about the secret word. Do two or three laps, argue, then everyone points at once.</p>
+    <p class="label">Who got the most votes?</p>
+    <div class="row">${names.map((n, i) => `<button data-v="${i}">${esc(n)}</button>`).join('')}</div>`,
+    () => on('[data-v]', e => accuse(names[+e.dataset.v])));
+}
+
+function accuse(n) {
+  if (!round.imposters.includes(n)) return result(false, `${n} was innocent.`);
+  view(`<p class="label">Caught</p><h1>${esc(n)} was an imposter</h1>
+    <p class="sub">One last chance: ${esc(n)}, say the secret word out loud before anyone taps.</p>
+    <button class="wide" id="right">The guess was right</button><button class="wide" id="wrong">The guess was wrong</button>`, () => {
+    $('right').onclick = () => result(false, `${n} was caught but guessed the word.`);
+    $('wrong').onclick = () => result(true, `${n} was caught.`);
+  });
+}
+
+function result(crew, why) {
+  names.filter(n => round.imposters.includes(n) !== crew).forEach(n => wins[n] = (wins[n] || 0) + (crew ? 1 : 2));
+  view(`<p class="label">${crew ? 'Everyone else wins' : 'Imposter wins'}</p><h2>${esc(why)}</h2>
+    <p class="sub">The word was <b>${esc(round.word)}</b>. Imposter${round.imposters.length > 1 ? 's' : ''}: <b>${round.imposters.map(esc).join(' and ')}</b></p>
+    <ul class="tally">${names.slice().sort((a, b) => (wins[b] || 0) - (wins[a] || 0)).map(n => `<li><span>${esc(n)}</span><b>${wins[n] || 0}</b></li>`).join('')}</ul>
+    <button class="big" id="go">Next round</button><button id="set">Change players or category</button>`,
+    () => { $('go').onclick = deal; $('set').onclick = setup; });
+}
+setup();
+</script>
+</body>
+</html>

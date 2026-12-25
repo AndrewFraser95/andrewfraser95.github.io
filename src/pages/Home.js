@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SpaceContainer } from "@components/StyledComponents";
 import Potato3D from "@components/Potato3D";
 import AnimatedComponents from "@components/AnimatedComponents";
@@ -30,8 +30,13 @@ const AppCard = ({ app }) => {
 
 const Home = () => {
   const navigate = useNavigate();
-  const [filter, setFilter] = useState("all");
+  const { hash } = useLocation();
   const types = Object.keys(TYPES).filter((t) => APPS.some((a) => a.type === t));
+  // The filter lives in the URL, so /#christmas can be shared as a link.
+  const tag = hash.slice(1).toLowerCase();
+  const filter = types.includes(tag) ? tag : "all";
+  const setFilter = (id) =>
+    navigate({ hash: id === "all" ? "" : id }, { replace: true });
   const apps = APPS.filter((a) => filter === "all" || a.type === filter);
 
   return (

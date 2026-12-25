@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Team Charades">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0e0e">
+<title>Team Charades</title>
+<link rel="stylesheet" href="/party/kit.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/party/kit.js"></script>
+<script>
+const CARDS = { Film: ["Home Alone","Elf","The Grinch","Love Actually","The Polar Express","Frozen","Jaws","Titanic","Jurassic Park","Star Wars","The Lion King","Toy Story","Finding Nemo","Shrek","Ghostbusters","Back to the Future","Grease","Dirty Dancing","Mamma Mia","Rocky","Top Gun","The Matrix","Mary Poppins","The Sound of Music","Matilda","Paddington","Up","Ratatouille","King Kong","Spider-Man","Batman Begins","Pirates of the Caribbean","Harry Potter","The Wizard of Oz","E.T.","Gladiator","Braveheart","Speed","The Full Monty","Notting Hill","Four Weddings and a Funeral","Die Hard","The Holiday","Barbie","Wicked","The Greatest Showman","Cool Runnings","Night at the Museum","Honey, I Shrunk the Kids","Snow White and the Seven Dwarfs"],
+  TV: ["Strictly Come Dancing","The Great British Bake Off","Britain's Got Talent","The Chase","Pointless","Deal or No Deal","Who Wants to Be a Millionaire","Gogglebox","The Traitors","Love Island","I'm a Celebrity","EastEnders","Coronation Street","Emmerdale","Casualty","Doctor Who","Sherlock","Friends","The Office","Only Fools and Horses","Gavin and Stacey","The Vicar of Dibley","Fawlty Towers","Dad's Army","Blue Planet","Line of Duty","Peaky Blinders","Downton Abbey","The Crown","Stranger Things","Squid Game","Breaking Bad","Game of Thrones","The Simpsons","Peppa Pig","Bluey","Postman Pat","Bob the Builder","Countdown","MasterChef","Come Dine with Me","Antiques Roadshow","Match of the Day","A Place in the Sun","Call the Midwife"],
+  Song: ["Last Christmas","All I Want for Christmas Is You","Fairytale of New York","Jingle Bells","Rudolph the Red-Nosed Reindeer","Let It Snow","Walking in the Air","Merry Xmas Everybody","I Wish It Could Be Christmas Everyday","Silent Night","We Wish You a Merry Christmas","Santa Claus Is Coming to Town","Driving Home for Christmas","Rockin' Around the Christmas Tree","Bohemian Rhapsody","Dancing Queen","Sweet Caroline","Mr Brightside","Shake It Off","Don't Stop Me Now","Livin' on a Prayer","Wonderwall","Angels","Umbrella","Firework","Let It Go","Happy","Uptown Funk","Hey Jude","Yellow Submarine","Staying Alive","I Will Survive","Eye of the Tiger","Singin' in the Rain","Twist and Shout","Purple Rain","Hound Dog","Hot in Herre","Baby Shark","Twinkle Twinkle Little Star","Old MacDonald Had a Farm","Heads Shoulders Knees and Toes","Row Row Row Your Boat","The Wheels on the Bus"],
+  Book: ["A Christmas Carol","The Snowman","Harry Potter and the Chamber of Secrets","The Lord of the Rings","The Hobbit","The Lion, the Witch and the Wardrobe","Charlie and the Chocolate Factory","Matilda","The BFG","The Twits","Fantastic Mr Fox","James and the Giant Peach","The Gruffalo","Room on the Broom","Stick Man","The Very Hungry Caterpillar","We're Going on a Bear Hunt","The Tiger Who Came to Tea","Winnie-the-Pooh","Peter Rabbit","Alice in Wonderland","Peter Pan","Treasure Island","Robinson Crusoe","Around the World in Eighty Days","Oliver Twist","Great Expectations","Pride and Prejudice","Wuthering Heights","Frankenstein","Dracula","The Da Vinci Code","Gone Girl","The Hunger Games","War Horse","Of Mice and Men","Lord of the Flies","Animal Farm","The Jungle Book","The Secret Garden"] };
+const TEAMS = ['Holly', 'Ivy'];
+let kinds = load('charades-kinds', Object.keys(CARDS)), secs = load('charades-secs', 90), turns = load('charades-turns', 4);
+let scores, turn, draw, timer = null;
+
+function setup() {
+  view(`${HEAD}<h1>Team Charades</h1>
+    <p class="sub">Two teams take turns. One person acts, their team guesses as many as they can before the alarm. No talking, no humming, no pointing at things in the room.</p>
+    <p class="label">Categories</p>${options('kind', Object.keys(CARDS), kinds)}
+    <p class="label">Turn length</p>${options('secs', [60, 90, 120], secs, v => v + 's')}
+    <p class="label">Turns each</p>${options('turns', [3, 4, 6], turns)}
+    <button class="big" id="go">Start</button>${TIP}`, () => {
+    on('[data-opt]', e => {
+      const k = e.dataset.opt, v = e.dataset.v;
+      if (k === 'kind') { kinds = kinds.includes(v) ? (kinds.length > 1 ? kinds.filter(x => x !== v) : kinds) : [...kinds, v]; keep('charades-kinds', kinds); }
+      if (k === 'secs') keep('charades-secs', secs = +v);
+      if (k === 'turns') keep('charades-turns', turns = +v);
+      setup();
+    });
+    $('go').onclick = () => { scores = [0, 0]; turn = 0; draw = deck(kinds.flatMap(k => CARDS[k].map(t => ({ k, t })))); ready(); };
+  });
+}
+const scoreHTML = () => `<div class="score">${TEAMS.map((n, i) => `<div class="t${i}c">${scores[i]}<small>${n}</small></div>`).join('')}</div>`;
+
+function ready() {
+  const t = turn % 2;
+  view(`<p class="label">Turn ${Math.floor(turn / 2) + 1} of ${turns}</p><h1 class="t${t}c">Team ${TEAMS[t]}</h1>
+    <p class="sub">Hand the phone to your actor. Only the actor looks at the screen.</p>${scoreHTML()}
+    <button class="big" id="go">I'm acting. Start</button>`, () => { $('go').onclick = play; });
+}
+
+function play() {
+  unlockAudio();
+  const t = turn % 2, end = Date.now() + secs * 1000;
+  let got = 0, card = draw();
+  view(`<div id="timer">${secs}</div><p class="label" id="kind"></p><div class="card" id="card"></div>
+    <button class="wide got" id="got">Got it</button><button id="skip">Pass</button>`, () => {
+    const show = () => { $('kind').textContent = card.k; $('card').textContent = card.t; };
+    show();
+    $('got').onclick = () => { scores[t]++; got++; card = draw(); show(); };
+    $('skip').onclick = () => { card = draw(); show(); };
+    timer = setInterval(() => {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      $('timer').textContent = left;
+      if (!left) { clearInterval(timer); alarm(); over(t, got, card); }
+    }, 200);
+  });
+}
+
+function over(t, got, card) {
+  turn++;
+  const done = turn >= turns * 2, [a, b] = scores;
+  view(`<p class="label">Time</p><h2 class="t${t}c">${TEAMS[t]} got ${got}</h2>
+    <p class="sub small">Last one was: ${esc(card.t)}</p>
+    ${done ? `<h1>${a === b ? 'A draw' : TEAMS[a > b ? 0 : 1] + ' win'}</h1>` : ''}${scoreHTML()}
+    <button class="big" id="go">${done ? 'Play again' : 'Next team'}</button>`,
+    () => setTimeout(() => { $('go').onclick = done ? setup : ready; }, 800));   // ignore a tap meant for "Got it"
+}
+setup();
+</script>
+</body>
+</html>

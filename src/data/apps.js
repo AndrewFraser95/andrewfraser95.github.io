@@ -38,6 +38,60 @@ export const APPS = [
     cta: "Play",
   },
   {
+    id: "team-charades",
+    name: "Team Charades",
+    type: "christmas",
+    description:
+      "Two teams, one actor at a time. Films, TV, songs and books against the clock, with the scores kept for you.",
+    href: "/team-charades/",
+    cta: "Play",
+  },
+  {
+    id: "imposter",
+    name: "Imposter",
+    type: "christmas",
+    description:
+      "Everyone sees the secret word except one. Give a one-word clue each, then vote on who is bluffing.",
+    href: "/imposter/",
+    cta: "Play",
+  },
+  {
+    id: "most-likely",
+    name: "Most Likely To",
+    type: "christmas",
+    description:
+      "Read the card, count to three and point. Family or grown-ups deck.",
+    href: "/most-likely/",
+    cta: "Play",
+  },
+  {
+    id: "would-you-rather",
+    name: "Would You Rather",
+    type: "christmas",
+    description:
+      "Pick a side of the room, then defend it. Family or grown-ups deck.",
+    href: "/would-you-rather/",
+    cta: "Play",
+  },
+  {
+    id: "truth-or-dare",
+    name: "Truth or Dare",
+    type: "christmas",
+    description:
+      "Four levels, from family to extreme. Refuse and you collect a chicken.",
+    href: "/truth-or-dare/",
+    cta: "Play",
+  },
+  {
+    id: "last-orders",
+    name: "Last Orders",
+    type: "christmas",
+    description:
+      "A drinking game of dares, votes and passing rules that uses your names. Four levels, from family to extreme.",
+    href: "/last-orders/",
+    cta: "Play",
+  },
+  {
     id: "photobooth",
     name: "Photobooth",
     type: "web",
@@ -59,9 +113,9 @@ export const APPS = [
   {
     id: "forehead",
     name: "Forehead",
-    type: "web",
+    type: "christmas",
     description:
-      "Hold the phone to your forehead while everyone else acts out the word. Celebrities, animals, countries, Christmas, adults only, or your own list. Tilt to score.",
+      "Hold the phone to your forehead while everyone else acts out the word. Celebrities, animals, countries, Christmas, grown-up and adult decks, or your own list. Tilt to score.",
     href: "/forehead/",
     cta: "Open",
   },
