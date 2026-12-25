@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Last Orders">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0e0e">
+<title>Last Orders</title>
+<link rel="stylesheet" href="/party/kit.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/party/kit.js"></script>
+<script>
+const LEVELS = {
+  "Family": { cards: ["Everyone wearing socks with a pattern takes a sip.","{a}, name five things on a Christmas dinner plate or take two sips.","Vote: who is the worst at wrapping presents? They take a sip.","{a} and {b}, first to stand on one leg for ten seconds picks who sips.","Anyone still in pyjamas takes two sips.","{a}, say a tongue twister three times. Stumble and sip.","Name animals, starting with {a}, each beginning with the last letter of the one before.","The oldest player hands out two sips.","{a}, guess what {b} wants for Christmas. Wrong means a sip.","Everyone who has a phone in their pocket takes a sip.","{a}, do an animal impression until someone guesses it.","Vote: who tells the worst jokes? They must tell one, then sip.","Anyone who peeked at a present takes two sips.","{b}, pick a word. {a} must rhyme it three times or sip.","Everyone clap. The last to stop takes a sip.","{a}, name three reindeer in five seconds or take two sips.","Everyone wearing something red takes a sip.","{a} and {b}, rock paper scissors. Loser takes two sips.","Name Christmas films, starting with {a}. First to get stuck takes two sips.","Vote: who is most likely to nap this afternoon? The winner takes a sip.","The youngest player picks someone to take a sip.","{a}, do your best Santa laugh. If nobody joins in, take two sips.","Anyone who has already eaten chocolate today takes a sip.","Name things you find in a stocking, starting with {a}. First repeat takes two sips.","{a}, compliment {b}. If they blush, they take a sip.","Last person to touch their nose takes two sips.","{a}, hum a carol. Whoever guesses it hands out two sips.","Everyone born in a winter month takes a sip.","{a}, hand out three sips however you like.","Whoever is closest to the tree takes a sip.","{a} and {b} have a staring contest. First to blink takes two sips."],
+    rules: [["{a} may not say the word Christmas. One sip each slip.","{a} can say Christmas again."],["Everyone must call each other Elf. Slip and sip.","Names are back to normal."],["{a} is the Snowman and cannot move their feet.","{a} has thawed."],["No pointing. Point and sip.","Pointing is allowed again."]] },
+  "Grown ups": { cards: ["Vote: who is most likely to text their ex tonight? They take two sips.","{a}, name five beers in ten seconds or take three sips.","Anyone who has been asked for ID this year takes a sip.","{a} and {b}, whoever earns less hands out two sips. No proof needed.","Never have I ever lied to get out of plans. Guilty players sip.","{a}, show your most recent emoji. The room decides how many sips it deserves, three at most.","Everyone who has cried at a wedding takes a sip.","Name reasons to leave a party early, starting with {a}. First to stall sips.","{a}, tell the room your most irrational hatred or take three sips.","Anyone who has had a parking ticket this year takes two sips.","Vote: who is the worst driver here? They take two sips.","{a}, do your best drunk impression of {b}.","Never have I ever been sick in a taxi. Guilty players sip.","The last person to put a thumb on the table takes three sips.","{a}, pick someone to be your taster: they take your next sip.","{a}, name five pub names in ten seconds or take three sips.","Everyone who has texted an ex this year takes two sips.","{a} and {b}, thumb war. Loser takes three sips.","Vote: who would be first thrown out of a pub? They take two sips.","Name cocktails, starting with {a}. First to stall takes three sips.","Anyone who has called in sick with a hangover takes two sips.","{a}, tell your worst date story or take four sips.","Single people take a sip. Couples take two.","{a}, hand out four sips.","{a}, do an impression of {b}. The room decides who sips.","Never have I ever fallen asleep on public transport. Guilty players sip.","Everyone with less than half their phone battery takes two sips.","{a}, finish your sentence: the person here I would trust least with my keys is. That person sips.","Waterfall: {a} starts, everyone stops in turn.  Go gently.","{a} and {b} swap seats and take a sip each.","Whoever last bought a round hands out three sips."],
+    rules: [["{a} and {b} are drinking buddies. When one sips, so does the other.","{a} and {b} are free of each other."],["Drink with your weaker hand. Caught out, take another.","Either hand is fine again."],["{a} is the Bartender and tops up anyone who asks, politely.","{a} has finished their shift."],["No first names. Use one and sip.","Names are allowed again."]] },
+  "Adult": { cards: ["Never have I ever had a friend with benefits. Guilty players sip.","{a}, rate your last kiss out of ten or take three sips.","Vote: who would be best in bed? They take two sips and a bow.","Anyone who has been skinny dipping takes two sips.","{a}, say your go-to chat-up move out loud or take four sips.","Never have I ever had a crush on a friend's partner. Guilty players sip.","Name things you might hear through a hotel wall, starting with {a}. First to stall takes three sips.","{a}, bite your lip and hold eye contact with {b}. First to laugh takes two sips.","Everyone who has slept with someone on a first date takes two sips.","{a}, describe your underwear. Seductively.","Never have I ever been walked in on. Guilty players sip.","Vote: who has the naughtiest side they hide? They take three sips.","{a}, give {b} a compliment about their body, keep it kind.","Anyone who has kissed someone else in this room takes three sips.","{a}, body shot from a willing player or take four sips.","{a}, rank everyone here by flirting ability. Last place takes three sips.","Everyone who has had a one night stand takes two sips.","{a} and {b}, best chat-up line wins. Loser takes three sips.","Never have I ever sent a nude. Guilty players sip.","{a}, give your best fake orgasm or take five sips.","Vote: who is the filthiest here? They take three sips and a bow.","Anyone who has had sex in a car takes two sips.","Name sex positions, starting with {a}. First to stall takes four sips.","{a}, whisper something naughty to {b}, if they are up for it. If {b} laughs, {a} sips.","Never have I ever been caught in the act. Guilty players sip.","{a}, reveal your biggest turn-on or take four sips.","Everyone wearing matching underwear hands out two sips.","{a}, remove one item of clothing or take five sips.","Never have I ever kissed two people in one night. Guilty players sip.","{a}, do a ten second strut. Anyone who whistles is spared, everyone else sips.","{a} and {b}, a peck on the cheek if you both agree, otherwise two sips each."],
+    rules: [["Every sentence must end with in bed. Forget and sip.","You can stop saying in bed."],["{a} must be addressed as Your Sexiness.","{a} is ordinary again."],["{a} speaks only in a bedroom voice.","{a} may speak normally."],["No saying yes. Say it and sip.","Yes is allowed again."]] },
+  "Extreme": { cards: ["Never have I ever used handcuffs or restraints. Guilty players sip.","{a}, name your favourite position or take five sips.","Anyone who has had sex outdoors takes three sips.","Never have I ever had a friend hear me at it. Guilty players sip.","{a}, do your best impression of a porn film opening line.","Vote: who is the loudest in bed? They give a sample or take four sips.","Never have I ever sexted the wrong person. Guilty players sip.","Name sex toys, starting with {a}. First to stall takes four sips.","{a}, how many people have you slept with? Answer or take six sips.","Everyone who has had sex today takes two sips and a round of applause.","Never have I ever role played. Guilty players sip, then name the role.","{a}, lick whipped cream or anything similar off your own finger like you mean it.","Never have I ever joined the mile high club. Guilty players sip.","{a}, pick a willing player for a ten second grind or take five sips.","Vote: who would have the most successful OnlyFans? They take three sips and pose.","Never have I ever had a threesome. Guilty players take three sips.","Never have I ever tried anal. Guilty players sip.","{a}, spit or swallow? Answer honestly or take five sips.","Name slang for body parts, starting with {a}. First repeat takes four sips.","Anyone who has had sex in a public place takes three sips.","{a}, demonstrate your best head technique on a banana or take six sips.","Vote: who has the dirtiest search history? They take four sips.","Never have I ever filmed myself. Guilty players sip.","{a}, confess the kinkiest thing you have done or take six sips.","Everyone who owns a sex toy takes two sips. Proud owners may bow.","{a} and {b}, act out a position, clothed and only if you both agree. Otherwise three sips each.","Never have I ever faked a finish. Guilty players sip.","{a}, moan the name of a supermarket until someone laughs.","Never have I ever had a walk of shame this year. Guilty players sip.","{a}, say the filthiest word you know with a straight face. Smile and sip.","{a}, strip one item or hand the choice to the room: they set your sips, six at most."],
+    rules: [["Before every sip you must moan. Forget and take another.","Sip in silence again."],["{a} is the Dominatrix. Their orders about sips are final, within reason.","{a} has hung up the whip."],["All nouns become rude words for {b}.","{b} may talk like an adult again."],["Thrust once before you stand up.","Standing is normal again."]] } };
+
+const names = load('party-players', []);
+const LENGTH = 30, RULE_LASTS = 6;
+let pick = 'Family', draw, drawRule, n, active;
+const fill = (t, a, b) => t.replaceAll('{a}', a).replaceAll('{b}', b);
+
+function setup() {
+  view(`${HEAD}<h1>Last Orders</h1>
+    <p class="sub">One person reads each card out and taps for the next. Sips of anything count, squash included. Nobody has to drink or do anything they don't want to.</p>
+    ${playersHTML(names)}
+    <p class="label">Level</p>${options('pick', Object.keys(LEVELS), pick)}
+    <button class="big" id="go">Start</button><p class="sub small" id="msg"></p>${TIP}`, () => {
+    playersWire(names, setup);
+    on('[data-opt]', e => { if (e.dataset.v !== pick && !allowLevel(e.dataset.v)) return; pick = e.dataset.v; setup(); });
+    $('go').onclick = () => {
+      if (names.length < 2) return void ($('msg').textContent = 'Add at least two players.');
+      draw = deck(LEVELS[pick].cards); drawRule = deck(LEVELS[pick].rules); n = 0; active = []; next();
+    };
+  });
+}
+
+// Every sixth card starts a rule, and each rule is called off a few cards later.
+function next() {
+  n++;
+  const due = active.find(r => r.at <= n);
+  if (due) { active.splice(active.indexOf(due), 1); return show('Rule over', due.end); }
+  if (n > LENGTH && !active.length) return end();
+  if (n > LENGTH) return show('Rule over', active.shift().end);
+  const [a, b] = shuffle(names);
+  if (n % 6 === 3) {
+    const [start, stop] = drawRule();
+    active.push({ at: n + RULE_LASTS, end: fill(stop, a, b) });
+    return show('New rule', fill(start, a, b));
+  }
+  show(`Card ${n} of ${LENGTH}`, fill(draw(), a, b));
+}
+function show(label, text) {
+  view(`<p class="label">${label}</p><div class="card">${esc(text)}</div>
+    <button class="big" id="go">Next</button><button id="set">Quit</button>`, () => { $('go').onclick = next; $('set').onclick = setup; });
+}
+function end() {
+  view(`<h1>Last orders</h1><p class="sub">That's the round. Get some water in.</p>
+    <button class="big" id="go">Play again</button>`, () => { $('go').onclick = setup; });
+}
+setup();
+</script>
+</body>
+</html>

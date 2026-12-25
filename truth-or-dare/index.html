@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Truth or Dare">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0e0e">
+<title>Truth or Dare</title>
+<link rel="stylesheet" href="/party/kit.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/party/kit.js"></script>
+<script>
+const DECKS = {
+  "Family": { Truth: ["What is the worst present you have ever received?","What is the most childish thing you still do?","Who here would you swap lives with for a day?","What have you broken and never owned up to?","What is your most embarrassing moment at school?","What food do you pretend to like?","What is the last fib you told?","What are you secretly really good at?","What song do you love but would never admit to?","Who was your first crush off the television?","What is the silliest thing you are scared of?","What did you last search for on your phone?","What is the worst haircut you have had?","Have you ever peeked at a present? Tell us.","What habit of someone here drives you mad?","What would you do if you were invisible for an hour?"],
+    Dare: ["Sing the first verse of a Christmas song","Talk in a robot voice until your next turn","Do your best impression of someone in the room","Balance a cushion on your head for one minute","Speak only in questions until your next turn","Do ten star jumps while saying Merry Christmas","Let the person on your left give you a new hairstyle","Act like a turkey for twenty seconds","Say the alphabet backwards from M","Make up a rap about Brussels sprouts","Pull your ugliest face and hold it for a photo","Dance with no music for thirty seconds","Compliment everyone in the room","Eat something chosen by the youngest player","Wear your jumper back to front for a round","Do your best Santa laugh until someone joins in"] },
+  "Grown ups": { Truth: ["What is the worst thing you have done on a night out?","Who here would you least like to be stuck in a lift with?","What is the most you have wasted on something daft?","What is your worst date story?","Have you ever been sick somewhere you should not have?","What is the biggest lie you have told at work?","Who was your most regrettable kiss? Names optional.","What is something your parents still do not know?","Where is the strangest place you have fallen asleep?","What is your most irrational grudge?","Have you ever read someone else's messages?","What is the worst chat-up line you have used?","What would the person on your right be arrested for?","What present did you bin?","When did you last cry, and why?","What is your most shameful comfort food combination?"],
+    Dare: ["Let the group send one emoji-only message from your phone to someone you choose","Show the last photo in your camera roll","Give your best chat-up line to the person on your left","Do your sexiest walk across the room","Take a sip of a drink mixed by the group, nothing you are allergic to","Call a friend and sing to them","Let the person on your right post you a new nickname for the night","Do a dramatic reading of your last text","Demonstrate your signature dance move twice","Swap an item of clothing, such as a jumper or hat, with someone willing","Give a heartfelt toast to the nearest household object","Down a glass of water while everyone chants","Talk like a newsreader until your next turn","Serenade the oldest player","Plank for thirty seconds while naming exes or capital cities","Be everyone's waiter until your next turn"] },
+  "Adult": { Truth: ["What is your biggest turn-on?","What is your biggest turn-off in bed?","Where is the riskiest place you have had sex?","What is the worst thing that has ever interrupted you mid-act?","Have you ever faked it? Tell us how convincing you were.","Who was your most surprising one night stand? Names optional.","What is the cheesiest thing you have said in bed?","Have you ever sent a nude? How did it go down?","What is your guilty-pleasure fantasy?","Lights on or off, and why?","What is the longest dry spell you have had?","Have you ever been caught in the act?","What is on your sex playlist, or what would be?","Best and worst place you have ever kissed someone?","Have you ever called someone the wrong name at the worst moment?","What did you pretend to enjoy for far too long?"],
+    Dare: ["Give your most seductive look to a cushion, commit fully","Give a willing player a ten second lap dance","Whisper something filthy to the person on your left, if they are happy to hear it","Remove one item of clothing and keep it off for three turns","Demonstrate your best kissing technique on your own hand","Do your most convincing fake orgasm","Let a willing player of your choice kiss your neck","Read the last flirty message you sent, in a sultry voice","Act out your go-to move using a chair","Show the room your sexiest dance for thirty seconds","Describe the person on your right as if writing their dating profile, naughtily","Sit on a willing player's lap until your next turn","Eat something suggestive as suggestively as you can","Model your underwear waistband like it is a fashion show","Give a willing player a thirty second shoulder massage with sound effects","Say three things you would do on a perfect dirty weekend"] },
+  "Extreme": { Truth: ["Spit or swallow, and have you got a reason?","What is the filthiest thing you have ever done?","Have you tried anal? Verdict, or would you?","What is your favourite position and why does it win?","What is the most people you have been with in one go, or would you?","What sex toy do you own, or secretly want?","Describe your best ever blowjob or going-down experience, no names.","What is the kinkiest thing on your list?","Where is the most public place you have had a fumble?","What porn category would you least like read out?","How fast is your personal record, start to finish?","Have you ever had a mid-sex injury or bodily disaster?","Rate your own skills in bed out of ten and defend it.","What is the weirdest noise you have made or heard?","Have you ever been walked in on by family?","What would your safe word be, and have you needed one?"],
+    Dare: ["Act out your favourite position with a cushion, with commentary","Simulate the best head you can give using a banana","Moan your own name for fifteen seconds","Let a willing player spank you three times","Strip to your underwear for one turn, or take two chickens","Give a willing player a lap dance for a full minute","Talk dirty to a household object chosen by the group","Demonstrate three positions with a willing partner, fully clothed","Put a condom on a banana or cucumber using only your mouth","Do your finishing face and hold it for a photo only if you agree to the photo","Thrust along to a song chosen by the group","Let a willing player write something rude on you in washable pen","Narrate your last session like a nature documentary","Kiss a willing player for ten seconds","Wear your underwear over your clothes until your next turn","Describe your wildest fantasy starring a fictional character"] } };
+const names = load('party-players', []);
+let pick = 'Family', draws, turn, chickens;
+function setup() {
+  view(`${HEAD}<h1>Truth or Dare</h1>
+    <p class="sub">On your turn, pick a truth or a dare. Refuse and you earn a chicken. Anyone can refuse anything. Most chickens at the end does the washing up.</p>
+    ${playersHTML(names)}
+    <p class="label">Level</p>${options('pick', Object.keys(DECKS), pick)}
+    <button class="big" id="go">Start</button><p class="sub small" id="msg"></p>${TIP}`, () => {
+    playersWire(names, setup);
+    on('[data-opt]', e => { if (e.dataset.v !== pick && !allowLevel(e.dataset.v)) return; pick = e.dataset.v; setup(); });
+    $('go').onclick = () => {
+      if (names.length < 2) return void ($('msg').textContent = 'Add at least two players.');
+      draws = { Truth: deck(DECKS[pick].Truth), Dare: deck(DECKS[pick].Dare) }; turn = 0; chickens = {}; choose();
+    };
+  });
+}
+function choose() {
+  const n = names[turn % names.length];
+  view(`<p class="label">Your turn</p><h1>${esc(n)}</h1>
+    <button class="wide" id="t">Truth</button><button class="wide" id="f">Dare</button>
+    <button id="end">Finish the game</button>`, () => { $('t').onclick = () => card(n, 'Truth'); $('f').onclick = () => card(n, 'Dare'); $('end').onclick = end; });
+}
+function card(n, kind) {
+  view(`<p class="label">${kind} for ${esc(n)}</p><div class="card">${esc(draws[kind]())}</div>
+    <button class="wide got" id="done">Done it</button><button id="no">Chicken out</button>`, () => {
+    const next = () => { turn++; choose(); };
+    $('done').onclick = next;
+    $('no').onclick = () => { chickens[n] = (chickens[n] || 0) + 1; next(); };
+  });
+}
+function end() {
+  view(`<p class="label">Chickens</p><h1>Final count</h1>
+    <ul class="tally">${names.slice().sort((a, b) => (chickens[b] || 0) - (chickens[a] || 0)).map(n => `<li><span>${esc(n)}</span><b>${chickens[n] || 0}</b></li>`).join('')}</ul>
+    <button class="big" id="go">New game</button>`, () => { $('go').onclick = setup; });
+}
+setup();
+</script>
+</body>
+</html>

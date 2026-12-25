@@ -1,0 +1,56 @@
+// Shared helpers for the pass-the-phone party games.
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const on = (sel, fn) => document.querySelectorAll(sel).forEach(e => e.onclick = () => fn(e));
+const HEAD = '<a class="back" href="/#christmas">All games</a>';
+const TIP = '<a class="tip" href="https://ko-fi.com/andrewfraserprogrammer" target="_blank" rel="noopener">Enjoying this? Leave a tip</a>';
+
+function view(html, after) { $('app').innerHTML = html; $('app').scrollTop = 0; if (after) after(); }
+
+// Draws without repeats until the list runs out, then reshuffles.
+function deck(list) { let q = []; return () => { if (!q.length) q = shuffle(list); return q.pop(); }; }
+
+// A row of option buttons: options('len', [60, 90], 60, v => v + 's')
+const options = (name, vals, cur, fmt = v => v) =>
+  `<div class="row">${vals.map(v => `<button data-opt="${name}" data-v="${esc(v)}" class="${[].concat(cur).includes(v) ? 'sel' : ''}">${esc(fmt(v))}</button>`).join('')}</div>`;
+
+// Name entry used by the games that need to know who is playing.
+const playersHTML = names => `<p class="label">Players</p>
+  <div class="row">${names.map((n, i) => `<div class="chip"><span>${esc(n)}</span><button data-rm="${i}" aria-label="Remove">×</button></div>`).join('') || '<span class="small">Add everyone playing.</span>'}</div>
+  <div class="row"><input type="text" id="nm" placeholder="Add a name" maxlength="14" autocomplete="off" autocapitalize="words"><button id="add">Add</button></div>`;
+function playersWire(names, redraw) {
+  const add = () => { const v = $('nm').value.trim(); if (!v || names.includes(v)) return; names.push(v); keep('party-players', names); redraw(); $('nm').focus(); };
+  $('add').onclick = add;
+  $('nm').onkeydown = e => { if (e.key === 'Enter') add(); };
+  on('[data-rm]', e => { names.splice(+e.dataset.rm, 1); keep('party-players', names); redraw(); });
+}
+
+// Explicit levels need a yes before they can be picked. They are never remembered between visits.
+const allowLevel = level => !['Adult', 'Extreme'].includes(level) ||
+  confirm(level + ' is explicit and for over 18s only. Is everyone playing an adult who is up for it?');
+
+let audio = null;
+function unlockAudio() {   // must run inside a tap, or iOS stays silent
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const src = audio.createBufferSource(); src.buffer = audio.createBuffer(1, 1, 22050); src.connect(audio.destination); src.start();
+  } catch {}
+  try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
+}
+function alarm() {
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 600]); } catch {}
+  if (!audio) return;
+  audio.resume();
+  for (let i = 0; i < 9; i++) {
+    const at = audio.currentTime + i * 0.18 + Math.floor(i / 3) * 0.25;
+    const osc = audio.createOscillator(), vol = audio.createGain();
+    osc.type = 'square'; osc.frequency.value = 1046;
+    vol.gain.setValueAtTime(0.5, at); vol.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+    osc.connect(vol); vol.connect(audio.destination); osc.start(at); osc.stop(at + 0.15);
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Would You Rather">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0e0e">
+<title>Would You Rather</title>
+<link rel="stylesheet" href="/party/kit.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/party/kit.js"></script>
+<script>
+const DECKS = { Family: [["have a reindeer's nose","have elf ears for life"],["eat only Brussels sprouts for a week","eat only Christmas cake for a month"],["be able to fly","be invisible"],["talk to animals","speak every language"],["have Christmas every month","never have Christmas again"],["fight one horse-sized duck","fight a hundred duck-sized horses"],["always have to sing instead of speak","always have to dance instead of walk"],["live in a gingerbread house","live in an igloo"],["be Santa for a night","be a reindeer for a week"],["have no phone for a month","have no television for a year"],["be able to pause time","be able to rewind it"],["have spaghetti for hair","have sausages for fingers"],["always be slightly too hot","always be slightly too cold"],["sneeze glitter","hiccup bubbles"],["be the funniest person in the room","be the cleverest"],["get one huge present","get fifty small ones"],["wear a wet jumper all day","wear wet socks all day"],["have a pet dragon the size of a cat","have a pet cat the size of a dragon"],["only whisper","only shout"],["live at the North Pole","live in the desert"],["be great at every sport","be great at every instrument"],["unwrap everyone's presents but keep none","have everyone watch you open yours"],["have a chocolate fountain tap","have a popcorn-making bed"],["know what every present is","never guess a single one"],["travel to the past","travel to the future"],["have a third arm","have a third eye"],["be stuck in a lift with a clown","be stuck in a lift with a mime"]],
+  'Grown ups': [["relive your worst hangover","relive your worst date"],["have your search history read out","have your camera roll shown on the television"],["give up alcohol for a year","give up cheese for a year"],["text your ex","text your boss something soppy"],["know what everyone here thinks of you","never find out"],["be caught dancing naked by your neighbours","be caught singing naked by your in-laws"],["share a bed with a snorer for life","share a bed with a duvet thief for life"],["have no filter for a day","be unable to lie for a week"],["marry for money and be bored","marry for love and be skint"],["only shower once a week","only change your underwear once a week"],["be twenty again with no money","stay your age and be rich"],["have your parents on your dating app","have your boss on your group chat"],["accidentally send a saucy photo to your mum","accidentally send it to your boss"],["snog your celebrity crush once","have dinner with them every month"],["lose all your photos","lose all your messages"],["be the drunkest at your own wedding","be the only sober one"],["have a live commentary on your love life","have a live commentary on your bathroom trips"],["work with your partner every day","only see them at weekends"],["always smell faintly of chips","always smell faintly of wet dog"],["retire now on very little","work until eighty and retire rich"],["be known as a terrible kisser","be known as a terrible cook"],["get an embarrassing tattoo chosen by the room","shave your head"],["have your best friend plan your stag or hen","let your mum plan it"]] };
+let pick = 'Family', draw, seen = 0;
+function setup() {
+  view(`${HEAD}<h1>Would You Rather</h1>
+    <p class="sub">Read both out. Everyone picks a side at the same time: left of the room or right. Then defend yourself.</p>
+    <p class="label">Deck</p>${options('pick', Object.keys(DECKS), pick)}
+    <button class="big" id="go">Start</button>${TIP}`, () => {
+    on('[data-opt]', e => { pick = e.dataset.v; setup(); });
+    $('go').onclick = () => { draw = deck(DECKS[pick]); seen = 0; card(); };
+  });
+}
+function card() {
+  const [a, b] = draw(), cap = s => s[0].toUpperCase() + s.slice(1);
+  view(`<p class="label">Would you rather · ${++seen}</p>
+    <button class="choice">${esc(cap(a))}</button><div class="or">or</div><button class="choice">${esc(cap(b))}</button>
+    <button class="big" id="go">Next</button><button id="set">Change deck</button>`, () => {
+    on('.choice', e => { document.querySelectorAll('.choice').forEach(x => x.classList.toggle('sel', x === e)); });
+    $('go').onclick = card; $('set').onclick = setup;
+  });
+}
+setup();
+</script>
+</body>
+</html>
