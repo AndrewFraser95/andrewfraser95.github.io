@@ -29,13 +29,15 @@
   #decks button { font-size:16px; padding:10px 14px; }
   button.sel { background:var(--cream); color:#111; border-color:var(--cream); }
   button.big { background:var(--gold); color:#111; border:0; font-size:26px; font-weight:700; padding:18px 52px; border-radius:60px; margin-top:8px; }
-  textarea { width:100%; max-width:340px; height:130px; font:inherit; font-size:17px; color:var(--cream); background:rgba(244,239,230,.08);
+  textarea { flex-shrink:0; width:100%; max-width:340px; height:220px; line-height:1.5; font:inherit; font-size:17px; color:var(--cream); background:rgba(244,239,230,.08);
     border:1.5px solid rgba(244,239,230,.35); border-radius:12px; padding:12px; outline:none; resize:none; }
   textarea:focus { border-color:var(--gold); }
   .tip { font-size:13px; opacity:.55; color:var(--cream); }
   .back { font-size:13px; opacity:.55; color:var(--cream); text-decoration:none; }
 
   #play { padding:0; gap:0; justify-content:center; transition:background .15s; }
+  #quit { position:absolute; top:calc(env(safe-area-inset-top) + 12px); left:50%; transform:translateX(-50%); font-size:15px; padding:8px 20px; }
+  #play.rot #quit { top:12px; }
   #play.good { background:var(--good); }
   #play.skip { background:var(--pass); }
   #bar { position:absolute; top:0; left:0; height:8px; background:var(--gold); width:100%; transition:width 1s linear; }
@@ -80,6 +82,7 @@
 <div id="play" class="screen">
   <div id="bar"></div>
   <div id="score">0</div>
+  <button id="quit">Back</button>
   <div id="clock"></div>
   <div id="word"></div>
   <div id="hint"></div>
@@ -112,14 +115,14 @@ const DECKS = {
   "Act it out": ["Brushing your teeth","Washing your hair","Riding a bike","Driving a car","Flying a kite","Walking the dog","Changing a nappy","Mowing the lawn","Washing up","Ironing","Hoovering","Painting a wall","Hanging wallpaper","Baking a cake","Flipping a pancake","Blowing up a balloon","Blowing out candles","Taking a selfie","Playing the guitar","Playing the drums","Playing the violin","Conducting an orchestra","Doing yoga","Lifting weights","Skipping","Juggling","Fishing","Rowing a boat","Climbing a ladder","Parachuting","Scuba diving","Sneezing","Snoring","Sleepwalking","Stubbing your toe","Stepping on Lego","Parallel parking","Putting up a tent","Untangling headphones","Trying on jeans","Eating spaghetti","Peeling an onion","Threading a needle"],
   "Christmas": ["Santa Claus","Mrs Claus","Rudolph","Elf","Reindeer","Sleigh","Snowman","Christmas tree","Fairy lights","Bauble","Tinsel","Wreath","Stocking","Mistletoe","Holly","Advent calendar","Christmas cracker","Paper hat","Wrapping paper","Sellotape","Present","Christmas card","Carol singers","Nativity play","Shepherd","Three Wise Men","Angel","Donkey","Turkey","Pigs in blankets","Brussels sprouts","Mince pie","Christmas pudding","Gingerbread man","Candy cane","Eggnog","Mulled wine","Christmas jumper","Secret Santa","Elf on the Shelf","The Grinch","Scrooge","Frosty the Snowman","Jack Frost","Chimney","Fireplace","North Pole","Snowball fight","Sledging","Ice skating","Boxing Day sales","The King's speech","Christmas market","Panto","Office Christmas party","Return receipt"],
   "Grown ups": ["Hangover","Walk of shame","Awful first date","Blind date","Dating app","Being ghosted","Ex at a wedding","Stag do","Hen party","Best man speech","Drunk karaoke","Last orders","Kebab at 3am","Beer pong","Tequila slammer","Espresso martini","Prosecco","Bottomless brunch","Drunk texting your ex","Skinny dipping","Streaker","Stripper","Speed dating","Chat-up line","Snogging under the mistletoe","Love bite","Wandering hands","Sexting","Pole dancing","Lap dance","Lingerie","Fluffy handcuffs","Kissing your boss","Office party regret","Passing out on the sofa","Being sick in a taxi","Losing your shoes","Morning-after fry up","Fake sick day","Mid-life crisis","Botox","Spray tan gone wrong","Bikini wax","Prostate exam","Smear test","Vasectomy","Mother-in-law","Divorce lawyer","Council tax","Mortgage rejection","Self-assessment deadline","Parking fine","Sleeping in separate beds","Pretending to like a present","Googling your symptoms","Reply all disaster","Muted on a video call","Dad dancing"],
-  "Adult": ["One night stand","Friends with benefits","Booty call","Threesome","Orgasm","Faking it","Foreplay","Quickie","Morning glory","Dirty talk","Sexy selfie","Nude leaking","Role play","Naughty nurse","Spanking","Blindfold","Whipped cream","Massage oil","Hickey","French kissing","Motorboating","Twerking","Lap dance","Striptease","Skinny dipping","Mile high club","Sex in a car","Caught in the act","Walk of shame","Condom","Morning-after pill","Vibrator","Handcuffs","Feather tickler","Edible underwear","Love eggs","Sex tape","Swingers party","Nudist beach","Flashing","Mooning","Wet T-shirt contest","Body shot","Spin the bottle","Sixty-nine","Doggy style","Cowgirl","Missionary","Spooning","Wandering hands","Cold shower","Getting frisky","Thrusting","Moaning","Squeaky bed","Parents walking in","Cougar","Toy boy","Sugar daddy","Kinky","Dominatrix","Safe word","Happy ending","Friction burn","Performance anxiety","Little blue pill"],
-  "Adult extreme": ["Blowjob","Handjob","Deep throat","Rimming","Fingering","Going down","Face sitting","Teabagging","Reverse cowgirl","The wheelbarrow","Anal","Pegging","Strap-on","Butt plug","Anal beads","Nipple clamps","Ball gag","Cock ring","Fleshlight","Blow-up doll","Glory hole","Dogging","Orgy","Gang bang","Money shot","Facial","Spit or swallow","Squirting","Premature ejaculation","Brewer's droop","Morning wood","Wanking","Caught wanking","Mutual masturbation","Phone sex","Dick pic","OnlyFans","Porn audition","Fluffer","Bondage","Sex swing","Gimp suit","Choke me","Daddy","Furry party","Foot fetish","Golden shower","Dutch oven","Queef","Skid marks","Manscaping gone wrong","Back, sack and crack","Camel toe","Moose knuckle","Helicopter willy","Tea-bag a mate","Stripper pole burn","Lipstick on the collar","Faking a headache","Walking funny","Tossing the salad","Motorboat the groom","The shocker","Pearl necklace","Edging","Dry humping","Titty twister","Full Brazilian","Crotchless pants","Mankini"]
+  "Adult": ["One night stand","Friends with benefits","Booty call","Threesome","Orgasm","Faking it","Foreplay","Quickie","Morning sex","Dirty talk","Sexy selfie","Nude leaking","Role play","Naughty nurse","Spanking","Blindfold","Whipped cream","Massage oil","Hickey","French kissing","Motorboating","Twerking","Lap dance","Striptease","Skinny dipping","Mile high club","Sex in a car","Caught in the act","Walk of shame","Condom","Morning-after pill","Vibrator","Handcuffs","Feather tickler","Edible underwear","Love eggs","Sex tape","Swingers party","Nudist beach","Flashing","Mooning","Wet T-shirt contest","Body shot","Spin the bottle","Sixty-nine","Doggy style","Cowgirl","Missionary","Spooning","Wandering hands","Cold shower","Snogging","Thrusting","Moaning","Squeaky bed","Parents walking in","Cougar","Toy boy","Sugar daddy","Kinky","Dominatrix","Safe word","Happy ending","Breaking the bed","Sex shop","Little blue pill"],
+  "Adult extreme": ["Blowjob","Handjob","Deep throat","Rimming","Fingering","Going down","Face sitting","Teabagging","Reverse cowgirl","The wheelbarrow","Anal","Pegging","Strap-on","Butt plug","Anal beads","Nipple clamps","Ball gag","Cock ring","Fleshlight","Blow-up doll","Glory hole","Dogging","Orgy","Gang bang","Money shot","Facial","Spit or swallow","Squirting","Premature ejaculation","Brewer's droop","Morning wood","Wanking","Caught wanking","Mutual masturbation","Phone sex","Dick pic","OnlyFans","Porn audition","Stripper","Bondage","Sex swing","Gimp suit","Choke me","Daddy","Furry party","Foot fetish","Golden shower","Nipple tassels","Queef","Skid marks","Shaving your privates","Brazilian wax","Camel toe","Morning-after pill","Willy in the hoover","Streaking","Pole dancing","Love bite","Faking a headache","Walking funny","Arse slapping","Lap dance for the groom","Lube","Pearl necklace","Edging","Dry humping","Titty twister","Skinny dipping","Crotchless pants","Mankini"]
 };
-const TIMES = [30, 60, 90];
+const TIMES = [30, 60, 90, 120];
 const $ = id => document.getElementById(id);
 const store = { get(k,d){ try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} } };
 let deckName = store.get('deck', 'Celebrities'), seconds = +store.get('time', 60), custom = store.get('custom', '');
-let queue = [], current = '', score = 0, log = [], left = 0, timer = null, armed = false, locked = false, playing = false, tilt = false, gotEvent = false;
+let round = 0, queue = [], current = '', score = 0, log = [], left = 0, timer = null, armed = false, locked = false, playing = false, tilt = false, gotEvent = false;
 
 const names = () => [...Object.keys(DECKS), 'Custom'];
 if (!names().includes(deckName)) deckName = 'Celebrities';
@@ -218,8 +221,9 @@ function answer(correct) {
   $('word').textContent = correct ? 'Correct' : 'Pass';
   $('word').style.fontWeight = '800';
   try { navigator.vibrate && navigator.vibrate(correct ? 80 : 30); } catch {}
+  const me = round;
   setTimeout(() => {
-    if (!playing) return;
+    if (!playing || me !== round) return;
     $('play').classList.remove('good', 'skip');
     $('word').style.fontWeight = '';
     nextWord(); locked = false;
@@ -227,6 +231,8 @@ function answer(correct) {
 }
 
 async function start() {
+  const me = ++round;
+  clearInterval(timer);
   $('msg').textContent = '';
   unlockAudio();
   if (!words().length) { $('msg').textContent = 'Add some words first.'; return; }
@@ -247,6 +253,7 @@ async function start() {
     $('word').textContent = c;
     $('word').style.fontWeight = '800';
     await new Promise(r => setTimeout(r, 1000));
+    if (me !== round) return;   // Back was tapped during the countdown
   }
   $('word').style.fontWeight = '';
   left = seconds; playing = true; locked = false;
@@ -276,6 +283,11 @@ function finish() {
 $('start').onclick = start;
 $('again').onclick = start;
 $('change').onclick = () => show('setup');
+$('quit').onclick = () => {
+  round++; clearInterval(timer); playing = false; locked = true;
+  removeEventListener('deviceorientation', onOrient);
+  show('setup');
+};
 $('tapGood').onclick = () => answer(true);
 $('tapPass').onclick = () => answer(false);
 render();

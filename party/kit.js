@@ -13,6 +13,18 @@ function view(html, after) { $('app').innerHTML = html; $('app').scrollTop = 0; 
 // Draws without repeats until the list runs out, then reshuffles.
 function deck(list) { let q = []; return () => { if (!q.length) q = shuffle(list); return q.pop(); }; }
 
+// Lets a card game step back through what has been shown, and forward again.
+function trail(make, draw) {
+  const seen = []; let at = -1;
+  const show = () => draw(seen[at], at);
+  return {
+    next() { if (at === seen.length - 1) { const c = make(); if (c === undefined) return false; seen.push(c); } at++; show(); return true; },
+    back() { if (at > 0) { at--; show(); } }
+  };
+}
+const NAV = '<div class="row"><button id="prev">Back</button><button class="big" id="go">Next</button></div>';
+function navWire(t, at, next) { $('prev').disabled = !at; $('prev').onclick = () => t.back(); $('go').onclick = next || (() => t.next()); }
+
 // A row of option buttons: options('len', [60, 90], 60, v => v + 's')
 const options = (name, vals, cur, fmt = v => v) =>
   `<div class="row">${vals.map(v => `<button data-opt="${name}" data-v="${esc(v)}" class="${[].concat(cur).includes(v) ? 'sel' : ''}">${esc(fmt(v))}</button>`).join('')}</div>`;
