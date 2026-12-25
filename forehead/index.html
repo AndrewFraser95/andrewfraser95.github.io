@@ -60,6 +60,8 @@
   #end li { padding:8px 0; border-bottom:1px solid rgba(244,239,230,.12); display:flex; justify-content:space-between; gap:12px; }
   #end li.c span:last-child { color:#6fcf97; }
   #end li.p span:last-child { color:#e6a15a; opacity:.8; }
+  .offstage { position:fixed; left:0; top:0; width:2px; height:2px; opacity:0; pointer-events:none; }
+  #replay { flex-shrink:0; width:100%; max-width:420px; border-radius:12px; background:#000; }
   #finalScore { font-family:var(--serif); font-size:80px; line-height:1; margin:0; }
 </style>
 </head>
@@ -74,6 +76,9 @@
   <textarea id="custom" placeholder="One per line&#10;e.g. Uncle Dave&#10;Chicken tikka masala" hidden></textarea>
   <p class="label">Time</p>
   <div class="row" id="times"></div>
+  <p class="label">Record the round</p>
+  <div class="row" id="rec"></div>
+  <p class="sub" id="recNote" hidden>The front camera films your friends with the answer on screen. The video stays on this phone.</p>
   <button class="big" id="start">Start</button>
   <p class="sub" id="msg"></p>
   <a class="tip" href="https://ko-fi.com/andrewfraserprogrammer" target="_blank" rel="noopener">Enjoying this? Leave a tip</a>
@@ -96,12 +101,19 @@
   <h1>Time</h1>
   <p id="finalScore">0</p>
   <p class="sub">correct</p>
+  <p class="sub" id="videoNote" hidden></p>
+  <video id="replay" controls playsinline hidden></video>
+  <button id="save" hidden>Save video</button>
   <ul id="results"></ul>
   <div class="row">
     <button class="big" id="again">Play again</button>
   </div>
   <button id="change">Change deck</button>
 </div>
+
+<!-- camera feed and the captioned picture that gets recorded; kept on the page but out of sight -->
+<video id="cam" class="offstage" muted playsinline autoplay></video>
+<canvas id="film" class="offstage" width="1280" height="720"></canvas>
 
 <script>
 const DECKS = {
@@ -126,6 +138,7 @@ let round = 0, queue = [], current = '', score = 0, log = [], left = 0, timer = 
 
 const names = () => [...Object.keys(DECKS), 'Custom'];
 if (!names().includes(deckName)) deckName = 'Celebrities';
+let recordOn = store.get('record', 'off') === 'on';
 function render() {
   $('decks').innerHTML = ''; $('times').innerHTML = '';
   names().forEach(n => { const b = document.createElement('button'); b.textContent = n; b.className = n === deckName ? 'sel' : '';
@@ -136,6 +149,10 @@ function render() {
       render(); }; $('decks').appendChild(b); });
   TIMES.forEach(t => { const b = document.createElement('button'); b.textContent = t + 's'; b.className = t === seconds ? 'sel' : '';
     b.onclick = () => { seconds = t; store.set('time', t); render(); }; $('times').appendChild(b); });
+  $('rec').innerHTML = '';
+  [['Off', false], ['On', true]].forEach(([label, v]) => { const b = document.createElement('button'); b.textContent = label; b.className = v === recordOn ? 'sel' : '';
+    b.onclick = () => { recordOn = v; store.set('record', v ? 'on' : 'off'); render(); }; $('rec').appendChild(b); });
+  $('recNote').hidden = !recordOn;
   $('custom').hidden = deckName !== 'Custom';
   $('custom').value = custom;
 }
@@ -153,6 +170,86 @@ function nextWord() {
 }
 
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
+
+// ---- round recording ----
+let stream = null, recorder = null, chunks = [], frame = 0, clip = null, stopper = null;
+
+async function openCamera() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+    $('cam').srcObject = stream;
+    await $('cam').play();
+    return !!window.MediaRecorder && !!$('film').captureStream;
+  } catch { return false; }
+}
+function closeCamera() {
+  cancelAnimationFrame(frame);
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  $('cam').srcObject = null;
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
+}
+
+// Camera picture, turned the right way up, with the answer across the bottom.
+function drawFrame() {
+  const c = $('film'), g = c.getContext('2d'), v = $('cam'), W = c.width, H = c.height;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  if (v.videoWidth) {
+    const sideways = v.videoHeight > v.videoWidth;   // phone held landscape while the screen stayed portrait
+    const vw = sideways ? v.videoHeight : v.videoWidth, vh = sideways ? v.videoWidth : v.videoHeight;
+    const k = Math.max(W / vw, H / vh);
+    g.save(); g.translate(W / 2, H / 2);
+    if (sideways) g.rotate(turn * Math.PI / 180);
+    g.drawImage(v, -v.videoWidth * k / 2, -v.videoHeight * k / 2, v.videoWidth * k, v.videoHeight * k);
+    g.restore();
+  }
+  const flash = $('play').classList.contains('good') ? 'rgba(47,143,91,.88)' : $('play').classList.contains('skip') ? 'rgba(201,119,43,.88)' : null;
+  const text = !playing ? 'Time' : flash ? $('word').textContent + ': ' + current : current;
+  g.fillStyle = flash || 'rgba(14,14,14,.66)'; g.fillRect(0, H - 130, W, 130);
+  let size = 72;
+  do g.font = '700 ' + size + 'px Georgia, serif'; while (g.measureText(text).width > W - 80 && (size -= 4) > 28);
+  g.fillStyle = '#f4efe6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H - 65);
+  frame = requestAnimationFrame(drawFrame);
+}
+function startRecording() {
+  try {
+    drawFrame();
+    const out = $('film').captureStream(30);
+    stream.getAudioTracks().forEach(t => out.addTrack(t));
+    const type = ['video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+    recorder = new MediaRecorder(out, { ...(type && { mimeType: type }), videoBitsPerSecond: 2500000 });
+    chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.start(1000);
+  } catch { recorder = null; closeCamera(); }
+}
+// keep = false throws the footage away (Back was tapped)
+function stopRecording(keep) {
+  clearTimeout(stopper);
+  const r = recorder; recorder = null;
+  if (!r || r.state === 'inactive') return closeCamera();
+  r.onstop = () => {
+    closeCamera();
+    if (!keep || !chunks.length) return;
+    const type = (r.mimeType || chunks[0].type || 'video/mp4').split(';')[0];
+    clip = new File(chunks, 'forehead-' + Date.now() + (type.includes('webm') ? '.webm' : '.mp4'), { type });
+    $('replay').src = URL.createObjectURL(clip);
+    $('replay').hidden = false; $('save').hidden = false; $('videoNote').hidden = true;
+  };
+  r.stop();
+}
+function dropClip() {
+  if ($('replay').src) { $('replay').pause(); URL.revokeObjectURL($('replay').src); $('replay').removeAttribute('src'); }
+  clip = null; $('replay').hidden = true; $('save').hidden = true; $('videoNote').hidden = true;
+}
+async function saveClip() {
+  if (!clip) return;
+  if (navigator.canShare?.({ files: [clip] })) {
+    try { await navigator.share({ files: [clip] }); } catch {}
+    return;
+  }
+  const a = document.createElement('a'); a.href = $('replay').src; a.download = clip.name; a.click();
+}
 
 // ---- time-up alarm ----
 let audio = null;
@@ -234,6 +331,7 @@ async function start() {
   const me = ++round;
   clearInterval(timer);
   $('msg').textContent = '';
+  stopRecording(false); dropClip();
   unlockAudio();
   if (!words().length) { $('msg').textContent = 'Add some words first.'; return; }
   try {
@@ -242,6 +340,10 @@ async function start() {
       tilt = r === 'granted';
     } else tilt = true;
   } catch { tilt = false; }
+  // asked after the motion prompt, which iOS only allows straight from the tap
+  const filming = recordOn && await openCamera();
+  if (me !== round) return;
+  if (recordOn && !filming) { closeCamera(); $('videoNote').textContent = 'Not recorded: the camera or microphone was not available.'; $('videoNote').hidden = false; }
   addEventListener('deviceorientation', onOrient);
   try { navigator.wakeLock?.request('screen'); } catch {}
   queue = []; score = 0; log = []; locked = true; playing = false; armed = false; gotEvent = false;
@@ -259,6 +361,7 @@ async function start() {
   left = seconds; playing = true; locked = false;
   $('clock').textContent = left;
   nextWord();
+  if (filming) startRecording();
   $('hint').textContent = tilt ? 'Tilt down: correct. Tilt up: pass.' : 'Friends: tap Correct or Pass';
   // If no tilt readings arrive (desktop, permission denied), fall back to tap buttons.
   setTimeout(() => { if (playing && !gotEvent) { $('tapzones').hidden = false; $('hint').textContent = 'Tap Correct or Pass'; } }, 1500);
@@ -278,14 +381,17 @@ function finish() {
   log.forEach(x => { const li = document.createElement('li'); li.className = x.ok ? 'c' : 'p';
     li.innerHTML = '<span></span><span>' + (x.ok ? 'Correct' : 'Pass') + '</span>'; li.firstChild.textContent = x.w; $('results').appendChild(li); });
   show('end');
+  if (recorder) stopper = setTimeout(() => stopRecording(true), 1500);   // catch the reactions
 }
 
 $('start').onclick = start;
 $('again').onclick = start;
-$('change').onclick = () => show('setup');
+$('change').onclick = () => { $('replay').pause(); show('setup'); };
+$('save').onclick = saveClip;
 $('quit').onclick = () => {
   round++; clearInterval(timer); playing = false; locked = true;
   removeEventListener('deviceorientation', onOrient);
+  stopRecording(false);
   show('setup');
 };
 $('tapGood').onclick = () => answer(true);
