@@ -16,20 +16,20 @@
 <script>
 const DECKS = { Family: ["fall asleep before pudding","cheat at Monopoly","cry at a Christmas advert","eat the last roast potato","forget to buy a present until Christmas Eve","burn the dinner","win a game show","become famous","get lost on the way home","laugh at the worst possible moment","talk to a dog like it's a person","sing loudest and get the words wrong","keep a present they were meant to give away","still be in pyjamas at 3pm","lose the TV remote","survive a zombie attack","adopt ten cats","move abroad without telling anyone","break something this week","reply to a message three weeks late","be caught sneaking chocolate before breakfast","wear a paper hat all day","start a family argument over the rules","become Prime Minister","trip over nothing","read the instructions","ignore the instructions","be a secret millionaire","talk through the whole film","send a text to the wrong person","have a snack hidden somewhere right now","win an eating contest","cry laughing at their own joke","get the Christmas lights tangled","go to bed first","be last to get ready","befriend a stranger in a queue","believe a completely made-up fact","keep the Christmas decorations up until March","win this game"],
   'Grown ups': ["get barred from a pub","text an ex after two drinks","fall asleep in a taxi","start a conga line","be found dancing on a table","order a kebab at 3am and not remember it","miss a flight home from a holiday","get married in Las Vegas","have a secret tattoo","snog a stranger at a wedding","call in sick with a hangover","overshare after one glass of wine","be the last one at the party","cry in the toilets at a work do","get a parking ticket today","lie about having read the book","stalk someone's holiday photos from 2014","spend rent money on something daft","quit a job by text","get caught singing into a hairbrush","have a dating profile nobody knows about","flirt their way out of a fine","lose a shoe on a night out","make a speech nobody asked for","be on a reality TV show","drunk-buy something online","forget an anniversary","end up in a stranger's family photo","fake a phone call to leave","be arrested for something ridiculous","befriend the bouncer","blame the dog","go out for one and get home at dawn","have the worst morning after","peak too early tonight","have kissed someone in this room","sleep through a fire alarm","cry at their own birthday","regift this year's presents","suggest shots"] };
-let pick = 'Family', draw, seen = 0;
+let pick = 'Family', cards;
 function setup() {
   view(`${HEAD}<h1>Most Likely To</h1>
     <p class="sub">Read the card out. Count to three and everyone points at someone. Most fingers takes a point, a sip or a forfeit: you decide.</p>
     <p class="label">Deck</p>${options('pick', Object.keys(DECKS), pick)}
     <button class="big" id="go">Start</button>${TIP}`, () => {
     on('[data-opt]', e => { pick = e.dataset.v; setup(); });
-    $('go').onclick = () => { draw = deck(DECKS[pick]); seen = 0; card(); };
+    $('go').onclick = () => { cards = trail(deck(DECKS[pick]), card); cards.next(); };
   });
 }
-function card() {
-  view(`<p class="label">Card ${++seen}</p><p class="or">Who is most likely to</p><div class="card">${esc(draw())}?</div>
+function card(text, at) {
+  view(`<p class="label">Card ${at + 1}</p><p class="or">Who is most likely to</p><div class="card">${esc(text)}?</div>
     <p class="sub small">Three, two, one, point.</p>
-    <button class="big" id="go">Next</button><button id="set">Change deck</button>`, () => { $('go').onclick = card; $('set').onclick = setup; });
+    ${NAV}<button id="set">Change deck</button>`, () => { navWire(cards, at); $('set').onclick = setup; });
 }
 setup();
 </script>

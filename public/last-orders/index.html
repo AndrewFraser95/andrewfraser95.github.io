@@ -26,7 +26,7 @@ const LEVELS = {
 
 const names = load('party-players', []);
 const LENGTH = 30, RULE_LASTS = 6;
-let pick = 'Family', draw, drawRule, n, active;
+let pick = 'Family', draw, drawRule, n, active, cards;
 const fill = (t, a, b) => t.replaceAll('{a}', a).replaceAll('{b}', b);
 
 function setup() {
@@ -39,29 +39,29 @@ function setup() {
     on('[data-opt]', e => { if (e.dataset.v !== pick && !allowLevel(e.dataset.v)) return; pick = e.dataset.v; setup(); });
     $('go').onclick = () => {
       if (names.length < 2) return void ($('msg').textContent = 'Add at least two players.');
-      draw = deck(LEVELS[pick].cards); drawRule = deck(LEVELS[pick].rules); n = 0; active = []; next();
+      draw = deck(LEVELS[pick].cards); drawRule = deck(LEVELS[pick].rules); n = 0; active = []; cards = trail(deal, show); cards.next();
     };
   });
 }
 
 // Every sixth card starts a rule, and each rule is called off a few cards later.
-function next() {
+// Returns [label, text], or undefined once the round is over.
+function deal() {
   n++;
   const due = active.find(r => r.at <= n);
-  if (due) { active.splice(active.indexOf(due), 1); return show('Rule over', due.end); }
-  if (n > LENGTH && !active.length) return end();
-  if (n > LENGTH) return show('Rule over', active.shift().end);
+  if (due) { active.splice(active.indexOf(due), 1); return ['Rule over', due.end]; }
+  if (n > LENGTH) return active.length ? ['Rule over', active.shift().end] : undefined;
   const [a, b] = shuffle(names);
   if (n % 6 === 3) {
     const [start, stop] = drawRule();
     active.push({ at: n + RULE_LASTS, end: fill(stop, a, b) });
-    return show('New rule', fill(start, a, b));
+    return ['New rule', fill(start, a, b)];
   }
-  show(`Card ${n} of ${LENGTH}`, fill(draw(), a, b));
+  return [`Card ${n} of ${LENGTH}`, fill(draw(), a, b)];
 }
-function show(label, text) {
+function show([label, text], at) {
   view(`<p class="label">${label}</p><div class="card">${esc(text)}</div>
-    <button class="big" id="go">Next</button><button id="set">Quit</button>`, () => { $('go').onclick = next; $('set').onclick = setup; });
+    ${NAV}<button id="set">Quit</button>`, () => { navWire(cards, at, () => { if (!cards.next()) end(); }); $('set').onclick = setup; });
 }
 function end() {
   view(`<h1>Last orders</h1><p class="sub">That's the round. Get some water in.</p>

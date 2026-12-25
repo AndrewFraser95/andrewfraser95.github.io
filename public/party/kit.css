@@ -17,6 +17,7 @@ h2 { margin:0; font-family:var(--serif); font-style:italic; font-weight:400; fon
 button { font:inherit; color:var(--cream); background:transparent; border:1.5px solid rgba(244,239,230,.35); border-radius:12px;
   padding:12px 18px; font-size:17px; font-weight:600; }
 button.sel { background:var(--cream); color:#111; border-color:var(--cream); }
+button:disabled { opacity:.3; }
 button.big { background:var(--gold); color:#111; border:0; font-size:23px; font-weight:700; padding:16px 44px; border-radius:60px; }
 button.wide { width:100%; max-width:340px; padding:20px; border-radius:18px; font-size:22px; }
 button.got { background:#2f8f5b; border:0; }
