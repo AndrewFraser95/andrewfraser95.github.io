@@ -1,0 +1,156 @@
+/* Shared look for every game. Loaded after each page's own styles.
+   Each game sets <html data-game="..."> and gets its own colour world. */
+
+html[data-game] {
+  --bg:#141414; --hi:#2a2a2a; --accent:#ffd23f; --on-accent:#1b1406;
+  --cream:#fff8ec; --gold:var(--accent);
+  --serif:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:"Bricolage Grotesque",-apple-system,system-ui,sans-serif;
+  --t0:#ff9379; --t1:#7ff0ad;
+  background:var(--bg);
+}
+html[data-game="forehead"]         { --bg:#6e140f; --hi:#e4492f; }
+html[data-game="team-charades"]    { --bg:#05353d; --hi:#11979b; }
+html[data-game="imposter"]         { --bg:#0b0c11; --hi:#35394a; --accent:#ff5a4f; --on-accent:#1c0302; }
+html[data-game="most-likely"]      { --bg:#5a2404; --hi:#cf6a0a; --accent:#ffe08a; }
+html[data-game="would-you-rather"] { --bg:#0a1f4a; --hi:#2168cc; --accent:#ff9142; }
+html[data-game="truth-or-dare"]    { --bg:#57082a; --hi:#d21f63; }
+html[data-game="last-orders"]      { --bg:#052b1b; --hi:#1f8450; --accent:#ffb627; }
+html[data-game="the-hat"]          { --bg:#3b0508; --hi:#b01c22; --accent:#f6d79b; }
+html[data-game="draw-pass"]        { --bg:#032338; --hi:#0a7fc2; --accent:#ffb703; }
+html[data-game="intro-round"]      { --bg:#10122b; --hi:#2c3a78; --accent:#38e0cd; --on-accent:#03201d; }
+html[data-game="corner-pot"]       { --bg:#07280f; --hi:#2c8a39; --accent:#f7f3e8; }
+
+/* ---------- canvas ---------- */
+html[data-game] body {
+  font-family:var(--body);
+  background:
+    radial-gradient(120% 75% at 50% -10%, var(--hi) 0%, transparent 70%),
+    var(--bg);
+}
+html[data-game="corner-pot"] body {   /* mown pitch */
+  background:
+    radial-gradient(120% 75% at 50% -10%, rgba(60,170,75,.75), transparent 70%),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.035) 0 56px, transparent 56px 112px),
+    var(--bg);
+}
+/* soft confetti speckle behind everything */
+html[data-game] body::after {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.22) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 75% 15%, rgba(255,255,255,.16) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 60% 70%, rgba(255,255,255,.14) 0 1.5px, transparent 2px);
+  background-size:131px 157px, 197px 223px, 89px 113px;
+}
+html[data-game] #app, html[data-game] .screen { z-index:1; }
+
+/* ---------- type ---------- */
+html[data-game] h1, html[data-game] h2,
+html[data-game] .card, html[data-game] #card, html[data-game] #word, html[data-game] #prompt,
+html[data-game] .quote, html[data-game] .win, html[data-game] #holder, html[data-game] #pot,
+html[data-game] .score, html[data-game] #finalScore, html[data-game] .amount, html[data-game] .or {
+  font-family:var(--serif); font-style:normal; font-weight:800; letter-spacing:-.02em;
+}
+html[data-game] h1 { font-size:clamp(38px, 12vw, 58px); line-height:.98; text-wrap:balance; text-shadow:0 4px 0 rgba(0,0,0,.25); }
+html[data-game] h2 { line-height:1.05; text-wrap:balance; }
+html[data-game] .sub { opacity:.88; text-wrap:pretty; }
+html[data-game] .label { opacity:.75; font-weight:700; font-size:12px; letter-spacing:.2em; margin-top:10px; }
+html[data-game] .back, html[data-game] .tip { opacity:.7; }
+html[data-game] .back { align-self:flex-start; text-decoration:none; font-weight:600; padding:7px 14px; border-radius:99px; background:rgba(0,0,0,.25); }
+
+/* ---------- buttons (chunky, pressable). :where keeps each game's special buttons in charge ---------- */
+:where(html[data-game]) button {
+  font-family:var(--body); font-weight:700; color:var(--cream); cursor:pointer;
+  background:rgba(255,255,255,.11); border:0; border-radius:16px;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14), 0 4px 0 rgba(0,0,0,.28);
+  transition:translate .08s, box-shadow .08s, background-color .15s, color .15s;
+}
+html[data-game] button:active:not(:disabled) { translate:0 3px; box-shadow:0 1px 0 rgba(0,0,0,.28); }
+html[data-game] button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+html[data-game] button.sel { background:var(--cream); color:#15110c; box-shadow:0 4px 0 rgba(0,0,0,.35); }
+html[data-game] button.big {
+  background:var(--accent); color:var(--on-accent); font-weight:800; border-radius:22px;
+  width:100%; max-width:340px; min-height:64px; flex-shrink:0;
+  box-shadow:0 7px 0 color-mix(in srgb, var(--accent) 55%, #000), 0 16px 30px rgba(0,0,0,.35);
+  margin-bottom:6px;
+}
+html[data-game] button.big:active:not(:disabled) { translate:0 5px; box-shadow:0 2px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+html[data-game] button:disabled { box-shadow:none; }
+html[data-game] .row > button.big { width:auto; flex:1; }
+html[data-game] button.wide { border-radius:22px; font-weight:800; font-size:25px; }
+html[data-game] button.got { background:#1f9d5c; box-shadow:0 6px 0 #0f5a34; }
+html[data-game] .chip button, html[data-game] .chip .sw { box-shadow:none; background:transparent; }
+html[data-game] .sw:not(.on) { box-shadow:0 2px 6px rgba(0,0,0,.4); }
+
+/* the Start button stays in reach on long setup screens */
+html[data-game] .back ~ button.big, html[data-game] #setup > button.big { position:sticky; bottom:8px; z-index:4; }
+
+/* ---------- surfaces ---------- */
+html[data-game] input[type=text], html[data-game] textarea {
+  font-family:var(--body); color:var(--cream); background:rgba(0,0,0,.3); border:2px solid rgba(255,255,255,.14); border-radius:16px;
+}
+html[data-game] input[type=text]:focus, html[data-game] textarea:focus { border-color:var(--accent); }
+html[data-game] ::placeholder { color:rgba(255,248,236,.5); }
+html[data-game] .chip { background:rgba(0,0,0,.28); border-width:1.5px; font-weight:600; }
+html[data-game] ul.tally li, html[data-game] #end li, html[data-game] .team, html[data-game] .plrow {
+  background:rgba(0,0,0,.22); border:0; border-radius:14px; padding:11px 16px; margin-bottom:6px;
+}
+
+/* the thing being read out sits on a real card */
+html[data-game] .card {
+  background:#fff8ec; color:#17120c; border-radius:28px; padding:36px 24px; width:100%; max-width:380px;
+  box-shadow:0 10px 0 rgba(0,0,0,.22), 0 24px 50px rgba(0,0,0,.35); text-wrap:balance; rotate:-1deg;
+}
+html[data-game] .quote { background:#fff8ec; color:#17120c; border-radius:24px; padding:26px 22px; box-shadow:0 8px 0 rgba(0,0,0,.22); }
+html[data-game] .choice { font-family:var(--serif); font-weight:800; min-height:130px; border-radius:26px; }
+html[data-game="would-you-rather"] .choice:nth-of-type(1) { background:#ff7a29; color:#1d0a00; box-shadow:0 7px 0 #a84608; }
+html[data-game="would-you-rather"] .choice:nth-of-type(2) { background:#12b5a5; color:#00211e; box-shadow:0 7px 0 #08695f; }
+html[data-game="would-you-rather"] .choice.sel { outline:5px solid #fff8ec; outline-offset:2px; }
+html[data-game="truth-or-dare"] #t { background:#2bb3f3; color:#021a2a; box-shadow:0 7px 0 #146a95; min-height:110px; }
+html[data-game="truth-or-dare"] #f { background:#ffd23f; color:#241a00; box-shadow:0 7px 0 #a8860f; min-height:110px; }
+
+html[data-game] #timer { font-size:88px; text-shadow:0 5px 0 rgba(0,0,0,.25); }
+html[data-game] .score > div { background:rgba(0,0,0,.28); border-radius:20px; padding:14px 22px; min-width:120px; }
+html[data-game] #bar { border-radius:99px; }
+html[data-game] #plOverlay, html[data-game] #overlay { background:color-mix(in srgb, var(--bg) 97%, transparent); }
+html[data-game] #play.good { background:#1f9d5c; }
+html[data-game] #play.skip { background:#e07b1a; }
+html[data-game] #play #word { text-shadow:0 6px 0 rgba(0,0,0,.22); }
+
+/* ---------- emblem over each title ---------- */
+html[data-game] .back ~ h1::before {
+  content:""; display:block; width:84px; height:84px; margin:0 auto 14px; rotate:-6deg;
+  background:var(--emblem) center/58px no-repeat, var(--accent);
+  border-radius:24px; box-shadow:0 7px 0 rgba(0,0,0,.28);
+}
+html[data-game="forehead"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='8' rx='2'/%3E%3Cpath d='M5 15c0 4 3 6 7 6s7-2 7-6M9 15h.01M15 15h.01'/%3E%3C/svg%3E"); }
+html[data-game="team-charades"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='2.5'/%3E%3Cpath d='M4 7l8 4 8-6M12 11v4l-5 6M12 15l5 6'/%3E%3C/svg%3E"); }
+html[data-game="imposter"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c0302' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9c3-2 7-2 10 0 3-2 7-2 10 0 0 5-2 8-5 8-2 0-3-2-5-2s-3 2-5 2c-3 0-5-3-5-8z'/%3E%3Cpath d='M6 11h3M15 11h3'/%3E%3C/svg%3E"); }
+html[data-game="most-likely"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h12a2 2 0 010 4h-3M12 16a2 2 0 010 4H8c-3 0-5-2-5-5V9c0-2 2-3 4-3h3'/%3E%3Cpath d='M18 5l3-2M19 9h3'/%3E%3C/svg%3E"); }
+html[data-game="would-you-rather"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22V12L5 5M12 12l7-7M5 11V5h6M13 5h6v6'/%3E%3C/svg%3E"); }
+html[data-game="truth-or-dare"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 2h4v5c2 1 3 3 3 5v9a1 1 0 01-1 1H8a1 1 0 01-1-1v-9c0-2 1-4 3-5zM7 14h10'/%3E%3C/svg%3E"); }
+html[data-game="last-orders"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17a7 7 0 0114 0zM12 10V7M10 6h4M3 20h18'/%3E%3C/svg%3E"); }
+html[data-game="the-hat"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17V5c3-1.5 7-1.5 10 0v12M7 13h10M2 17c3 4 17 4 20 0-2-1-4-1-5-1M7 16c-1 0-3 0-5 1'/%3E%3C/svg%3E"); }
+html[data-game="draw-pass"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4l5 5L9 20l-6 1 1-6zM13 6l5 5'/%3E%3C/svg%3E"); }
+html[data-game="intro-round"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2303201d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E"); }
+html[data-game="corner-pot"] { --emblem:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1406' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 22V3l12 4-12 4M3 22h9M12 22a6 6 0 00-6-6'/%3E%3C/svg%3E"); }
+
+/* ---------- movement ---------- */
+@keyframes rise { from { opacity:0; transform:translateY(16px) scale(.97); } }
+html[data-game] #app > *, html[data-game] .screen.active:not(#play) > * { animation:rise .38s cubic-bezier(.2,.9,.3,1.25) backwards; }
+html[data-game] #app > :nth-child(2), html[data-game] .screen.active:not(#play) > :nth-child(2) { animation-delay:.04s; }
+html[data-game] #app > :nth-child(3), html[data-game] .screen.active:not(#play) > :nth-child(3) { animation-delay:.08s; }
+html[data-game] #app > :nth-child(n+4), html[data-game] .screen.active:not(#play) > :nth-child(n+4) { animation-delay:.12s; }
+.confetti { position:fixed; top:-16px; width:10px; height:16px; border-radius:2px; pointer-events:none; z-index:50; animation:fall linear forwards; }
+@keyframes fall { to { transform:translate3d(var(--dx), 108vh, 0) rotate(var(--spin)); } }
+@media (prefers-reduced-motion:reduce) {
+  html[data-game] * { animation:none !important; transition:none !important; }
+  .confetti { display:none; }
+}
+
+/* ---------- small fixes ---------- */
+html[data-game] #app, html[data-game] .screen { overflow-x:hidden; }
+html[data-game] button.sel .dot, html[data-game] button.on .dot { background:#15110c; }
+html[data-game="forehead"] #times { flex-wrap:nowrap; }
+html[data-game="forehead"] #times button { padding-inline:16px; }

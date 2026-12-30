@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-game="imposter">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Imposter">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#0b0c11">
 <title>Imposter</title>
 <link rel="stylesheet" href="/party/kit.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="/party/theme.css">
+<script src="/party/fx.js" defer></script>
 </head>
 <body>
 <div id="app"></div>
@@ -83,7 +87,7 @@ function result(crew, why) {
     <p class="sub">The word was <b>${esc(round.word)}</b>. Imposter${round.imposters.length > 1 ? 's' : ''}: <b>${round.imposters.map(esc).join(' and ')}</b></p>
     <ul class="tally">${names.slice().sort((a, b) => (wins[b] || 0) - (wins[a] || 0)).map(n => `<li><span>${esc(n)}</span><b>${wins[n] || 0}</b></li>`).join('')}</ul>
     <button class="big" id="go">Next round</button><button id="set">Change players or category</button>`,
-    () => { $('go').onclick = deal; $('set').onclick = setup; });
+    () => { celebrate(); $('go').onclick = deal; $('set').onclick = setup; });
 }
 setup();
 </script>
