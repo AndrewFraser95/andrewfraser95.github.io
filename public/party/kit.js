@@ -10,8 +10,19 @@ const TIP = '<a class="tip" href="https://ko-fi.com/andrewfraserprogrammer" targ
 
 function view(html, after) { $('app').innerHTML = html; $('app').scrollTop = 0; if (after) after(); }
 
-// Draws without repeats until the list runs out, then reshuffles.
-function deck(list) { let q = []; return () => { if (!q.length) q = shuffle(list); return q.pop(); }; }
+// What has been shown is remembered on this phone, so a new game carries on through the list.
+function deck(list) {
+  const ids = list.map(x => JSON.stringify(x));
+  let h = 0; for (const c of ids.join()) h = (h * 31 + c.charCodeAt(0)) | 0;
+  const key = 'seen-' + h;
+  let seen = new Set(load(key, [])), q = [], last;
+  return () => {
+    if (!q.length) q = shuffle(list.filter((_, i) => !seen.has(ids[i])));
+    if (!q.length) { seen = new Set(); q = shuffle(list.length > 1 ? list.filter(x => x !== last) : list); }
+    last = q.pop(); seen.add(JSON.stringify(last)); keep(key, [...seen]);
+    return last;
+  };
+}
 
 // Lets a card game step back through what has been shown, and forward again.
 function trail(make, draw) {

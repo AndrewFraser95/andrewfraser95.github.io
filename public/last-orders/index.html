@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-game="last-orders">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Last Orders">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#052b1b">
 <title>Last Orders</title>
 <link rel="stylesheet" href="/party/kit.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="/party/theme.css">
+<script src="/party/fx.js" defer></script>
 </head>
 <body>
 <div id="app"></div>
@@ -65,7 +69,7 @@ function show([label, text], at) {
 }
 function end() {
   view(`<h1>Last orders</h1><p class="sub">That's the round. Get some water in.</p>
-    <button class="big" id="go">Play again</button>`, () => { $('go').onclick = setup; });
+    <button class="big" id="go">Play again</button>`, () => { celebrate(); $('go').onclick = setup; });
 }
 setup();
 </script>

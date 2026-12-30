@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-game="the-hat">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Hat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0e0e0e">
+<meta name="theme-color" content="#3b0508">
 <title>The Hat</title>
 <style>
   :root { --bg:#0e0e0e; --cream:#f4efe6; --gold:#c8a96a; --t0:#d2553f; --t1:#3f9d6b; --serif:"Didot","Bodoni 72",Georgia,serif; }
@@ -52,6 +52,10 @@
   button.skip { opacity:.8; }
   .hatnote { font-size:13px; opacity:.55; letter-spacing:2px; text-transform:uppercase; }
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="/party/theme.css">
+<script src="/party/fx.js" defer></script>
 </head>
 <body>
 <div id="app"></div>
@@ -260,6 +264,7 @@ function final() {
     <button class="big" id="again">Play again, same cards</button>
     <button id="new">New game</button>
   `, () => {
+    celebrate();
     $('again').onclick = () => { Object.assign(S, { round: 1, scores: [0, 0], rs: [[0, 0], [0, 0], [0, 0]], tp: [0, 0], cur: 0, carry: 0, hat: shuffle(S.cards), phase: 'roundintro' }); save(); render(); };
     $('new').onclick = () => { const p = S.players.map(x => ({ ...x })); S = fresh(); S.players = p; save(); render(); };
   });
